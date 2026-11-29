@@ -39,7 +39,10 @@ export function getContractInclusiveDays(startDate: string, endDate: string): nu
  * instant as every other signal instead of reading the clock a second time.
  */
 export function getContractRemainingDays(endDate: string, referenceDate: Date = new Date()): number {
-  const endTime = new Date(endDate).getTime();
+  // Parse the date-only string as LOCAL midnight, like the reference below.
+  // new Date('YYYY-MM-DD') is UTC midnight and overcounts by one day in any
+  // timezone ahead of UTC (Oman is UTC+4).
+  const endTime = (parseContractDisplayDate(endDate) ?? new Date(endDate)).getTime();
   const referenceTime = new Date(referenceDate.getFullYear(), referenceDate.getMonth(), referenceDate.getDate()).getTime();
   return Math.ceil((endTime - referenceTime) / CONTRACT_DAY_IN_MS);
 }
