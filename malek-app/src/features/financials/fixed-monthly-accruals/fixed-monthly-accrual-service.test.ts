@@ -5,6 +5,12 @@ import {
   reverseFixedMonthlyAccrual,
 } from './fixed-monthly-accrual-service';
 
+// Pin the clock: these tests build "this month, day N" dates and the database
+// reads the JS clock, so they fail on the 1st and 29th-31st. Only Date is
+// faked; timers stay real so PGlite's async work is unaffected.
+vi.useFakeTimers({ toFake: ['Date'] });
+vi.setSystemTime(new Date('2026-08-15T12:00:00Z'));
+
 const mocks = vi.hoisted(() => ({
   rpc: vi.fn(),
   handleSupabaseError: vi.fn(),

@@ -4,6 +4,12 @@ import { COMPANY, MAKER, OTHER, OTHER_COMPANY, createOfficeCreditorFixture } fro
 import { createFixedFeeAgreementFixture } from '@/test/fixed-fee-fixture';
 import { assumeIdentity } from '@/p1/replay-bootstrap';
 import { getVatReturnReport } from './financial-statements-service';
+
+// Pin the clock: these tests build "this month, day N" dates and the database
+// reads the JS clock, so they fail on the 1st and 29th-31st. Only Date is
+// faked; timers stay real so PGlite's async work is unaffected.
+vi.useFakeTimers({ toFake: ['Date'] });
+vi.setSystemTime(new Date('2026-08-15T12:00:00Z'));
 const backend = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock('@/lib/supabase', () => ({ supabase: backend }));
 const at = (day: number) => `${new Date().toISOString().slice(0, 7)}-${String(day).padStart(2, '0')}`;
