@@ -1,3 +1,5 @@
+import { roundMoney } from '@/lib/money';
+
 type DeferredRevenueScheduleRow = {
   contractId: string;
   tenantName: string;
@@ -28,10 +30,6 @@ function parseDateOnly(value: string) {
 
 function monthDistanceInclusive(start: Date, end: Date) {
   return (end.getUTCFullYear() - start.getUTCFullYear()) * 12 + (end.getUTCMonth() - start.getUTCMonth()) + 1;
-}
-
-function roundMoney(value: number) {
-  return Number(value.toFixed(3));
 }
 
 /**

@@ -12,6 +12,7 @@
  * Remaining is presentation arithmetic on those two persisted values, not a
  * competing ledger.
  */
+import { roundMoney } from '@/lib/money';
 import type { UtilityBill } from './utility-types';
 import type { ResponsibleParty, UtilityBillStatus } from './utility-schema';
 import type { SemanticTone } from '@/components/ui/status-badge';
@@ -72,12 +73,6 @@ function toDayNumber(value: string): number | null {
   if (!match) return null;
   const time = Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
   return Number.isFinite(time) ? Math.floor(time / 86_400_000) : null;
-}
-
-function roundMoney(value: number): number {
-  // OMR is a three-decimal currency; keep derived remainders on the same grid
-  // so a fully paid bill never leaves a floating-point crumb behind.
-  return Math.round(value * 1000) / 1000;
 }
 
 /** Remaining obligation for one bill, never negative even when overpaid. */
