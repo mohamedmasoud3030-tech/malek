@@ -1,16 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
+import { asRecord } from '@/lib/record';
 
 type CollectionEfficiencyRange = Readonly<{
   from: string;
   to: string;
 }>;
-
-function asRecord(value: unknown): Record<string, unknown> {
-  return value && typeof value === 'object' && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : {};
-}
 
 /**
  * Reports collection efficiency deliberately reuses the Dashboard Truth RPC.

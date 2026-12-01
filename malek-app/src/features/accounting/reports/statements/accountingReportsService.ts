@@ -17,12 +17,7 @@ import type {
   BalanceSheetRpcResponse,
   CashFlowRpcResponse,
 } from '@/features/accounting/reports/contracts';
-
-function asRecord(value: unknown): Record<string, unknown> {
-  return value && typeof value === 'object' && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : {};
-}
+import { asRecord } from '@/lib/record';
 
 function asArray(value: unknown): unknown[] {
   return Array.isArray(value) ? value : [];
