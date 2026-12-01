@@ -1,8 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { repoRoot } from '@/p1/replay-bootstrap';
-import { afterAll, beforeAll, expect, it } from 'vitest';
+import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import type { PGlite } from '@electric-sql/pglite';
 import { COMPANY, OWNER, OTHER_COMPANY, createOfficeCreditorFixture } from '@/test/office-creditor-fixture';
+
+// Pin the clock: these tests build "this month, day N" dates and the database
+// reads the JS clock, so they fail on the 1st and 29th-31st. Only Date is
+// faked; timers stay real so PGlite's async work is unaffected.
+vi.useFakeTimers({ toFake: ['Date'] });
+vi.setSystemTime(new Date('2026-08-15T12:00:00Z'));
 const at = (day: number) => `${new Date().toISOString().slice(0,7)}-${String(day).padStart(2,'0')}`;
 let db: PGlite;
 let id: string;
