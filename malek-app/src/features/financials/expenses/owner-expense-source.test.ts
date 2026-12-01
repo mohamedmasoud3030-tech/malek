@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { assumeIdentity, repoRoot } from "@/p1/replay-bootstrap";
 import {
   createOwnerOffsetFixture,
+  offsetToday,
   OTHER_OFFSET_OWNER,
 } from "@/test/owner-offset-fixture";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it } from "vitest";
@@ -283,7 +284,9 @@ it("joins creation, versioned lawful offset, cash recovery and residual settleme
       (
         await d.query(
           "select account_no,subledger_balance::text as source,gl_balance::text as control from public.wp05_reconcile_all($1,$2::date) where account_no in ('1300','2000') order by account_no",
-          [COMPANY, at(28)],
+          // As of the payout's own date: a payout made on the 29th-31st posts
+          // after the fixture period end and would be invisible at at(28).
+          [COMPANY, await offsetToday(d)],
         )
       ).rows,
     ).toEqual([

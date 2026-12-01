@@ -6,6 +6,17 @@ import { assumeIdentity } from '../p1/replay-bootstrap';
 const CHECKER = 'c2000000-0000-4000-8000-000000000099';
 export const OTHER_OFFSET_OWNER = 'c2000000-0000-4000-8000-000000000098';
 export const offsetDate = (day: number) => `${new Date().toISOString().slice(0,7)}-${String(day).padStart(2,'0')}`;
+
+/**
+ * The database's own "today". A payout posts `paid_at` and its journal on the
+ * current date, so any window that must contain the payout has to reach this
+ * date. A fixed day-of-month cannot: on the 29th-31st the payout lands after
+ * `offsetDate(28)`, and a statement or as-of balance ending on the 28th
+ * correctly excludes it.
+ */
+export async function offsetToday(db: PGlite): Promise<string> {
+  return (await db.query<{ d: string }>('select current_date::text as d')).rows[0].d;
+}
 export async function offsetFixtureCommand(db: PGlite, name: string, payload: Record<string, unknown>) {
   if (!/^[a-z_][a-z0-9_]*$/.test(name)) throw new Error('Invalid test RPC');
   return (await db.query<{ data: Record<string, unknown> }>(`select public.${name}($1::jsonb) as data`,[JSON.stringify(payload)])).rows[0].data;
