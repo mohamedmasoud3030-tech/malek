@@ -10,7 +10,7 @@ import { testCompanySettingsContract } from '@/test/companySettingsContractMock'
 
 // Locale-exact period labels so the test does not depend on digit systems.
 const startDateLabel = formatContractDate(testCompanySettingsContract, '2026-01-01');
-const endDateLabel = formatContractDate(testCompanySettingsContract, '2026-12-31');
+const endDateLabel = formatContractDate(testCompanySettingsContract, '2099-12-31');
 
 // The page registers permission-gated actions through the shared auth seam.
 vi.mock('@/hooks/use-auth', () => ({
@@ -51,7 +51,7 @@ const contractFixture: ContractListItem = {
   unit_id: 'unit-1',
   tenant_id: 'tenant-1',
   start_date: '2026-01-01',
-  end_date: '2026-12-31',
+  end_date: '2099-12-31',
   rent_amount: 1250,
   payment_cycle: 'monthly',
   payment_terms_id: null,
