@@ -2,6 +2,7 @@ import { supabase } from '@/lib/supabase';
 import { handleSupabaseError } from '@/lib/supabase-error';
 import { parseBankCsv, computeFileFingerprint, type BankCsvParseResult } from '@/lib/bankCsvParser';
 import type { Json } from '@/types/database';
+import { asRecord } from '@/lib/record';
 
 export type { BankCsvParseResult } from '@/lib/bankCsvParser';
 
@@ -69,12 +70,6 @@ function toRpcPayload(request: BankImportRequest): Json {
       ...(row.currency === undefined ? {} : { currency: row.currency }),
     })),
   };
-}
-
-function asRecord(value: unknown): Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? value as Record<string, unknown>
-    : {};
 }
 
 function asNullableString(value: unknown): string | null {
