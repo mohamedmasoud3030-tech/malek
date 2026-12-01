@@ -1,9 +1,20 @@
 import { strict as assert } from 'node:assert';
+import { vi } from 'vitest';
 import type { PGlite } from '@electric-sql/pglite';
 import { COMPANY, MAKER, OWNER, PROPERTY, createOfficeCreditorFixture } from './office-creditor-fixture';
 import { createFixedFeeAgreementFixture } from './fixed-fee-fixture';
 import { assumeIdentity } from '../p1/replay-bootstrap';
 const CHECKER = 'c2000000-0000-4000-8000-000000000099';
+/**
+ * Pin the clock so these fixtures never depend on the day they run. Dates are
+ * built as "this month, day N" and the database posts payouts on its own
+ * current_date (PGlite reads the JS clock), so on the 1st or 29th-31st a
+ * payout falls outside the fixed 1..28 windows. Only Date is faked; timers
+ * stay real so PGlite's async work is unaffected.
+ */
+vi.useFakeTimers({ toFake: ['Date'] });
+vi.setSystemTime(new Date('2026-08-15T12:00:00Z'));
+
 export const OTHER_OFFSET_OWNER = 'c2000000-0000-4000-8000-000000000098';
 export const offsetDate = (day: number) => `${new Date().toISOString().slice(0,7)}-${String(day).padStart(2,'0')}`;
 
