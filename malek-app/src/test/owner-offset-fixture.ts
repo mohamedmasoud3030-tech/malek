@@ -1,5 +1,4 @@
 import { strict as assert } from 'node:assert';
-import { vi } from 'vitest';
 import type { PGlite } from '@electric-sql/pglite';
 import { COMPANY, MAKER, OWNER, PROPERTY, createOfficeCreditorFixture } from './office-creditor-fixture';
 import { createFixedFeeAgreementFixture } from './fixed-fee-fixture';
@@ -9,11 +8,25 @@ const CHECKER = 'c2000000-0000-4000-8000-000000000099';
  * Pin the clock so these fixtures never depend on the day they run. Dates are
  * built as "this month, day N" and the database posts payouts on its own
  * current_date (PGlite reads the JS clock), so on the 1st or 29th-31st a
- * payout falls outside the fixed 1..28 windows. Only Date is faked; timers
- * stay real so PGlite's async work is unaffected.
+ * payout falls outside the fixed 1..28 windows.
+ *
+ * This module is also imported by Playwright specs, where importing "vitest"
+ * is fatal ("Vitest failed to access its internal state"), so the pin is a
+ * plain Date subclass applied only when running under vitest. Only the
+ * no-argument constructor and Date.now() are fixed; timers stay real.
  */
-vi.useFakeTimers({ toFake: ['Date'] });
-vi.setSystemTime(new Date('2026-08-15T12:00:00Z'));
+if (process.env.VITEST) {
+  const FIXED = Date.parse('2026-08-15T12:00:00Z');
+  const RealDate = Date;
+  class PinnedDate extends RealDate {
+    constructor(...args: unknown[]) {
+      if (args.length === 0) super(FIXED);
+      else super(...(args as [string | number | Date]));
+    }
+    static override now() { return FIXED; }
+  }
+  globalThis.Date = PinnedDate as unknown as DateConstructor;
+}
 
 export const OTHER_OFFSET_OWNER = 'c2000000-0000-4000-8000-000000000098';
 export const offsetDate = (day: number) => `${new Date().toISOString().slice(0,7)}-${String(day).padStart(2,'0')}`;
