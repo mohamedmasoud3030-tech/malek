@@ -133,7 +133,7 @@ async function openPage(page: Page, path: string, shot: string) {
   await expect(page.locator('main').first()).toBeVisible({ timeout: 15000 });
   await page.waitForLoadState('networkidle');
   await page.waitForTimeout(1200);
-  await page.screenshot({ path: `/home/sandbox/malek/malek-app/test-results/${shot}`, fullPage: true });
+  await page.screenshot({ path: `test-results/${shot}`, fullPage: true });
 }
 
 test('shot dashboard', async ({ page }) => { await openPage(page, '/dashboard', 'design-after-dashboard.png'); });
