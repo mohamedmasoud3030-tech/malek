@@ -35,7 +35,9 @@ const TABLET = 'chromium-tablet';
 const POPUP_BLOCKED_MESSAGE =
   'تعذر فتح نافذة الطباعة. يرجى السماح بالنوافذ المنبثقة لهذا الموقع ثم إعادة المحاولة.';
 const FONT_FAILED_MESSAGE =
-  'تعذر تحميل الخط العربي المطلوب للطباعة. يرجى إعادة المحاولة أو التحقق من الاتصال بالإنترنت.';
+  'تعذر تحميل الخط المطلوب للطباعة. يرجى إعادة المحاولة أو التحقق من الاتصال بالإنترنت.';
+const PDF_FAILED_MESSAGE =
+  'تعذر إنشاء ملف PDF لهذا المستند. يرجى إعادة المحاولة، وإذا استمرت المشكلة يرجى التواصل مع الدعم الفني.';
 const READINESS_NOTICE =
   'أكمل بيانات الشركة الأساسية في الإعدادات قبل طباعة هذا المستند.';
 const INVOICE_IDENTITY = 'فاتورة بلا مرجع';
@@ -679,7 +681,9 @@ test.describe('التقارير المالية — long report acceptance', () =
     expect(isA4Portrait(summary)).toBe(true);
     expect(summary.pageCount).toBeGreaterThanOrEqual(5);
     expect(summary.pageCount).toBeLessThanOrEqual(50);
-    expect(summary.smallestImageStream).toBeGreaterThan(10_000);
+    // The renderer emits vector PDFs now (no embedded page rasters), so a
+    // real multi-page report is proven by its size, not by image streams.
+    expect(summary.bytes).toBeGreaterThan(10_000);
     const audit = auditDocumentFileName(
       download.suggestedFilename(),
       FORBIDDEN_ID_FRAGMENTS,
@@ -780,8 +784,12 @@ test.describe('ظهور الأخطاء — failure surfacing', () => {
       timeout: 30_000,
     });
 
+    // The PDF download no longer waits on document.fonts: it embeds its own
+    // TTFs from /fonts/. A real font failure there is the file not loading,
+    // which must surface as the PDF-generation message.
+    await page.route('**/fonts/**', (route) => route.abort());
     await clickHeaderSecondaryAction(page, 'تنزيل PDF');
-    await expect(page.getByText(FONT_FAILED_MESSAGE).nth(1)).toBeVisible({
+    await expect(page.getByText(PDF_FAILED_MESSAGE)).toBeVisible({
       timeout: 30_000,
     });
 
