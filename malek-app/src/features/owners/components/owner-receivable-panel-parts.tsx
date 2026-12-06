@@ -72,6 +72,7 @@ export function OwnerReceivableFacts({
   // bare `data-receivable-offset` attribute produced.
   const movementAttr: Record<string, string> = { [`data-${dataPrefix}-${movementDataKey}`]: 'true' };
   const outstandingAttr: Record<string, string> = { [`data-${dataPrefix}-outstanding`]: 'true' };
+  const originalAttr: Record<string, string> = { [`data-${dataPrefix}-original`]: 'true' };
 
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -83,7 +84,7 @@ export function OwnerReceivableFacts({
       </div>
       <div>
         <p className="text-xs text-muted-foreground">المبلغ الأصلي (لا يتغيّر)</p>
-        <p className="font-medium" data-receivable-original="true">
+        <p className="font-medium" {...originalAttr}>
           {formatMoney(selected.amount)}
         </p>
       </div>
