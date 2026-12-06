@@ -152,6 +152,15 @@ async function capture(
   });
 }
 
+/**
+ * Headless Chromium can hang forever on a print-popup screenshot. The shot
+ * is evidence only (print content is asserted above), so bound it and move on
+ * instead of burning the whole 420s test budget.
+ */
+async function popupEvidenceShot(popup: Page, path: string): Promise<void> {
+  await popup.screenshot({ path, timeout: 20_000 }).catch(() => undefined);
+}
+
 const summary: Record<string, unknown> = {};
 
 test('premium reports catalog — full product journey with print/PDF/share evidence', async ({
@@ -277,16 +286,12 @@ test('premium reports catalog — full product journey with print/PDF/share evid
   expect(printDoc.dir).toBe('rtl');
   expect(printDoc.lang).toBe('ar');
   expect(printDoc.hasTable).toBeGreaterThan(0);
-  await popup.screenshot({
-    path: `${EVIDENCE_DIR}/06-owner-print-popup-top.png`,
-  });
+  await popupEvidenceShot(popup, `${EVIDENCE_DIR}/06-owner-print-popup-top.png`);
   await popup.evaluate(() =>
     window.scrollTo(0, Math.max(0, document.body.scrollHeight * 0.5)),
   );
   await popup.waitForTimeout(400);
-  await popup.screenshot({
-    path: `${EVIDENCE_DIR}/07-owner-print-popup-tables.png`,
-  });
+  await popupEvidenceShot(popup, `${EVIDENCE_DIR}/07-owner-print-popup-tables.png`);
   await popup.close().catch(() => undefined);
 
   // PDF: a real application/pdf artifact (multi-page handled by the engine).

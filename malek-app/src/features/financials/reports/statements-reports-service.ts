@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase';
 import { toFinancialNumber } from '../financialMath';
+import { asJsonRecord as asRecord } from '@/lib/json-record';
 
 export type TenantStatementLine = {
   date: string | null;
@@ -47,10 +48,6 @@ export type OwnerStatementReport = {
 };
 
 type Rpc = (fn: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: unknown }>;
-
-function asRecord(value: unknown): Record<string, unknown> {
-  return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
-}
 
 function asArray(value: unknown): unknown[] {
   return Array.isArray(value) ? value : [];

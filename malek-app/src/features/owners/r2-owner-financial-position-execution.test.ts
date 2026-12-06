@@ -11,9 +11,15 @@
  *   5. reports fee VAT as fee VAT (tax never surfaces as a "utility" bucket),
  *   6. surfaces owner-funds control events with drill-down identifiers.
  */
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { PGlite } from '@electric-sql/pglite';
 import { assumeIdentity, createFullReplayedDatabase } from '../../p1/replay-bootstrap';
+
+// Pin the clock: these tests build "this month, day N" dates and the database
+// reads the JS clock, so they fail on the 1st and 29th-31st. Only Date is
+// faked; timers stay real so PGlite's async work is unaffected.
+vi.useFakeTimers({ toFake: ['Date'] });
+vi.setSystemTime(new Date('2026-08-15T12:00:00Z'));
 
 const COMPANY = 'e2000000-0000-4000-8000-000000000001';
 const OTHER_COMPANY = 'e2000000-0000-4000-8000-000000000002';

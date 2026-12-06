@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import type { PGlite } from '@electric-sql/pglite';
 import { COMPANY, MAKER, OWNER, PROPERTY, OTHER, OTHER_COMPANY } from '@/test/office-creditor-fixture';
-import { createOwnerOffsetFixture, offsetFixtureCommand, OTHER_OFFSET_OWNER as OTHER_OWNER } from '@/test/owner-offset-fixture';
+import { createOwnerOffsetFixture, offsetFixtureCommand, offsetToday, OTHER_OFFSET_OWNER as OTHER_OWNER } from '@/test/owner-offset-fixture';
 import { readFileSync } from 'node:fs';
 import { repoRoot } from '@/p1/replay-bootstrap';
 import { assumeIdentity } from '@/p1/replay-bootstrap';
@@ -14,14 +14,10 @@ async function command(name: string, payload: Record<string, unknown>) {
 async function offset(amount: number, request: string) {
   return command('offset_owner_receivable_atomic',{ due_from_owner_id: receivable, owner_settlement_id: settlement, amount, effective_date: at(10), lawful_offset_evidence: 'Approved contractual offset ordering', request_id: request });
 }
-async function balances(day: number | 'paid') {
-  const asOf = day === 'paid'
-    ? (await db.query<{ paid_on: string | null }>(
-      "select paid_at::date::text as paid_on from public.owner_settlements where id=$1",
-      [settlement],
-    )).rows[0]?.paid_on
-    : at(day);
-  if (!asOf) throw new Error('Expected a paid settlement with a real paid_at date');
+async function balances(day: number | string) {
+  // A payout posts on the current date, so a post-payout as-of has to reach
+  // today (offsetToday) instead of a fixed day of the month.
+  const asOf = typeof day === 'string' ? day : at(day);
   return (await db.query<{ account_no: string; source: string; control: string; reconciliation_status: string }>("select account_no,subledger_balance::text as source,gl_balance::text as control,reconciliation_status from public.wp05_reconcile_all($1::uuid,$2::date) where account_no in ('1300','2000') order by account_no",[COMPANY,asOf])).rows;
 }
 beforeAll(async () => { ({db,agreement,property,settlement,receivable}=await createOwnerOffsetFixture()); },60_000);
@@ -158,7 +154,7 @@ it('does not rewrite a paid settlement through an offset reversal',async()=>{
     expect((await db.query('select * from public.owner_settlements where id=$1',[settlement])).rows).toEqual(before);
     expect((await db.query('select * from public.journal_batches order by id')).rows).toEqual(journals);
     await command('pay_owner_settlement_atomic',pay);
-    expect((await balances('paid')).map(r=>[r.source,r.control])).toEqual([['175.000','175.000'],['0.000','0.000']]);
+    expect((await balances(await offsetToday(db))).map(r=>[r.source,r.control])).toEqual([['175.000','175.000'],['0.000','0.000']]);
   } finally {await db.exec('rollback');await assumeIdentity(db,MAKER,COMPANY);}
 });
 
@@ -232,7 +228,7 @@ it('quotes residual cash, rejects a stale amount confirmation, and replays the s
     await db.exec('savepoint changed_intent');
     await expect(command('pay_owner_settlement_atomic',pay)).rejects.toThrow(/IDEMPOTENCY_KEY_REUSED/);
     await db.exec('rollback to changed_intent');
-    expect((await balances('paid')).map(r=>[r.source,r.control])).toEqual([['175.000','175.000'],['0.000','0.000']]);
+    expect((await balances(await offsetToday(db))).map(r=>[r.source,r.control])).toEqual([['175.000','175.000'],['0.000','0.000']]);
   } finally {await db.exec('rollback');await assumeIdentity(db,MAKER,COMPANY);}
 });
 it('does not disclose payment quotes to another company',async()=>{

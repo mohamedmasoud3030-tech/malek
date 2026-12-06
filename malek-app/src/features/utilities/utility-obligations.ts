@@ -12,6 +12,7 @@
  * Remaining is presentation arithmetic on those two persisted values, not a
  * competing ledger.
  */
+import { roundMoney } from '@/lib/money';
 import type { UtilityBill } from './utility-types';
 import { toUtcDayNumber } from '@/lib/utc-day-number';
 import type { ResponsibleParty, UtilityBillStatus } from './utility-schema';
@@ -66,11 +67,6 @@ export const utilityObligationUrgencyTone: Record<UtilityObligationUrgency, Sema
   settled: 'success',
 };
 
-function roundMoney(value: number): number {
-  // OMR is a three-decimal currency; keep derived remainders on the same grid
-  // so a fully paid bill never leaves a floating-point crumb behind.
-  return Math.round(value * 1000) / 1000;
-}
 
 /** Remaining obligation for one bill, never negative even when overpaid. */
 export function utilityBillRemaining(bill: Pick<UtilityBill, 'amount' | 'paid_amount'>): number {

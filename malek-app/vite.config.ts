@@ -297,12 +297,6 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "src"),
-      "@assets": path.resolve(
-        import.meta.dirname,
-        "..",
-        "..",
-        "attached_assets",
-      ),
     },
     dedupe: ["react", "react-dom"],
   },
@@ -343,7 +337,6 @@ export default defineConfig({
           // to avoid circular chunk warnings.
           if (id.includes("@supabase")) return "vendor-supabase";
           if (id.includes("recharts") || id.includes("d3-") || id.includes("victory")) return "vendor-charts";
-          if (id.includes("jspdf") || id.includes("html2canvas")) return "vendor-pdf";
           if (id.includes("date-fns")) return "vendor-date";
           // React, TanStack, Zustand, Sonner, Zod and all other node_modules
           // stay in a single vendor chunk to avoid circular dependencies
@@ -374,6 +367,6 @@ export default defineConfig({
     // Node's built-in test runner owns the contract-script self-tests. Keeping
     // them out of Vitest avoids executing valid node:test files as empty
     // Vitest suites while their dedicated package gates still run them.
-    exclude: ["e2e/**", "scripts/**/*.test.mjs", "node_modules/**", "dist/**"],
+    exclude: ["e2e/**", "local-proof/**", "scripts/**/*.test.mjs", "node_modules/**", "dist/**"],
   },
 });

@@ -18,6 +18,7 @@ const requireAnyPermission = (...permissions: AppPermission[]) => async () => { 
 const loginRoute = createRoute({ getParentRoute: () => authRoute, path: '/login', component: lazyRouteComponent(() => import('@/routes/_auth.login'), 'LoginRouteComponent'), staticData: { title: 'تسجيل الدخول' } });
 const forgotPasswordRoute = createRoute({ getParentRoute: () => authRoute, path: '/forgot-password', component: lazyRouteComponent(() => import('@/features/auth/password-recovery-page'), 'ForgotPasswordPage'), staticData: { title: 'استعادة كلمة المرور' } });
 const resetPasswordRoute = createRoute({ getParentRoute: () => rootRoute, path: '/reset-password', component: lazyRouteComponent(() => import('@/features/auth/password-recovery-page'), 'ResetPasswordPage'), staticData: { title: 'تعيين كلمة مرور جديدة' } });
+const inviteAcceptRoute = createRoute({ getParentRoute: () => rootRoute, path: '/invite/$token', component: lazyRouteComponent(() => import('@/features/auth/invite-accept-page'), 'InviteAcceptPage'), staticData: { title: 'قبول دعوة الموظف' } });
 const dashboardRoute = createRoute({ getParentRoute: () => protectedRoute, path: '/dashboard', component: lazyRouteComponent(() => import('@/features/dashboard/dashboard-page'), 'DashboardPage'), staticData: { title: 'اليوم' } });
 const propertiesRoute = createRoute({ getParentRoute: () => protectedRoute, path: '/properties', component: lazyRouteComponent(() => import('@/features/properties/properties-list-page'), 'PropertiesListPage'), staticData: { title: 'العقارات' } });
 const propertyNewRoute = createRoute({ getParentRoute: () => protectedRoute, path: '/properties/new', beforeLoad: requirePermission('properties.create'), component: lazyRouteComponent(() => import('@/features/properties/property-form-page'), 'PropertyFormPage'), staticData: { title: 'إضافة عقار' } });
@@ -85,6 +86,7 @@ const designSystemRoute = createRoute({ getParentRoute: () => rootRoute, path: '
 export const routeTree = rootRoute.addChildren([
   authRoute.addChildren([loginRoute, forgotPasswordRoute]),
   resetPasswordRoute,
+  inviteAcceptRoute,
   landingRoute,
   ...(includesAllProductSurfaces ? [tenantPortalRoute, ownerPortalRoute] : []),
   privacyRoute,
