@@ -1,6 +1,6 @@
 import { supabase } from '@/lib/supabase';
 import { toFinancialNumber } from '../financialMath';
-import { asRecord } from '@/lib/record';
+import { asJsonRecord as asRecord } from '@/lib/json-record';
 
 export type TenantStatementLine = {
   date: string | null;

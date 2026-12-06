@@ -2,7 +2,7 @@ import { supabase } from '@/lib/supabase';
 import { handleSupabaseError } from '@/lib/supabase-error';
 import { parseBankCsv, computeFileFingerprint, type BankCsvParseResult } from '@/lib/bankCsvParser';
 import type { Json } from '@/types/database';
-import { asRecord } from '@/lib/record';
+import { asJsonRecord as asRecord } from '@/lib/json-record';
 
 export type { BankCsvParseResult } from '@/lib/bankCsvParser';
 

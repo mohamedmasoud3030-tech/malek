@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
-import { asRecord } from '@/lib/record';
+import { asJsonRecord as asRecord } from '@/lib/json-record';
 
 type CollectionEfficiencyRange = Readonly<{
   from: string;

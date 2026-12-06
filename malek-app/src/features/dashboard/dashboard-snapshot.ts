@@ -11,8 +11,8 @@
  * They are display context only and are never used as a KPI source.
  */
 import { toDateOnlyISO } from '@/lib/formatters';
+import { asJsonRecord as asRecord } from '@/lib/json-record';
 import { supabase } from '@/lib/supabase';
-import { asRecord } from '@/lib/record';
 
 type DashboardPeriod = {
   dateFrom: string;
